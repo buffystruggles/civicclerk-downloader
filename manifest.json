@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "CivicClerk Download All",
   "version": "1.4",
-  "description": "Adds Download all buttons to CivicClerk portal meeting pages: fetches the meeting files and every agenda-item attachment (not the agenda packet) one by one and saves them as one zip (Save As dialog) or as separate files in a folder named after the meeting in the download folder.",
+  "description": "Adds a Download all panel to CivicClerk meeting pages: gets the agenda, minutes and every agenda-item attachment (not the agenda packet) and saves them as one zip or as separate files in a folder named after the meeting.",
   "browser_specific_settings": {
     "gecko": {
       "id": "civicclerk-download-all@local",
