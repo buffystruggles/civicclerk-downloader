@@ -108,11 +108,11 @@ async function main() {
     const list = await civicList(API, 1, fakeFetch(event, agenda));
     assert.strictEqual(list.date, "2026-11-12");
     assert.deepStrictEqual(list.files.map((f) => f.path), [
-      "001 Agenda - Agenda v2",
-      "002 Minutes - Minutes",
-      "003 2 - Early",
-      "004 7.C - A first",
-      "005 7.C - B second",
+      "0 Agenda - Agenda v2",
+      "0 Minutes - Minutes",
+      "2 - Early",
+      "7.C - A first",
+      "7.C - B second",
     ]);
     assert.ok(!list.files.some((f) => /packet/i.test(f.path)), "no packet");
     assert.ok(list.files[0].url.includes("GetMeetingFileStream(fileId=1,"), "published files use the stream endpoint");
@@ -128,7 +128,7 @@ async function main() {
     ] }] };
     const list = await civicList(API, 1, fakeFetch(event, agenda));
     assert.deepStrictEqual(list.skipped, ["1: link", "1: nofile"]);
-    assert.deepStrictEqual(list.files.map((f) => f.path), ["001 1 - pdfa"]);
+    assert.deepStrictEqual(list.files.map((f) => f.path), ["1 - pdfa"]);
     assert.strictEqual(list.files[0].url, "https://blob.example/pdfa.pdf");
   });
 
@@ -136,7 +136,14 @@ async function main() {
     const event = { eventName: "T", startDateTime: "", agendaId: 9, publishedFiles: [] };
     const agenda = { items: [{ agendaObjectItemOutlineNumber: "1.", attachmentsList: [att('<b>Q&amp;A</b>: "plan"/draft?')] }] };
     const list = await civicList(API, 1, fakeFetch(event, agenda));
-    assert.strictEqual(list.files[0].path, "001 1 - Q&A plan draft");
+    assert.strictEqual(list.files[0].path, "1 - Q&A plan draft");
+  });
+
+  await test("civic: an item without a number gives just the attachment name", async () => {
+    const event = { eventName: "T", startDateTime: "", agendaId: 9, publishedFiles: [] };
+    const agenda = { items: [{ agendaObjectItemOutlineNumber: "", attachmentsList: [att("Loose file")] }] };
+    const list = await civicList(API, 1, fakeFetch(event, agenda));
+    assert.strictEqual(list.files[0].path, "Loose file");
   });
 
   await test("civic: an HTTP error names the failing endpoint", async () => {
@@ -151,8 +158,9 @@ async function main() {
     await test(`live: ${city} event ${eventId} lists files and the first one downloads as a PDF`, async () => {
       const list = await civicList(`https://${city}.api.civicclerk.com/v1`, eventId, (u) => fetch(u));
       assert.ok(list.files.length > 0, "found files");
-      assert.strictEqual(new Set(list.files.map((f) => f.path)).size, list.files.length, "unique names");
-      console.log(`     ${list.name} (${list.date}): ${list.files.length} files, ${list.skipped.length} skipped`);
+      // Names can repeat (same title twice in one item); bg.js adds " (2)" when saving.
+      const repeats = list.files.length - new Set(list.files.map((f) => f.path)).size;
+      console.log(`     ${list.name} (${list.date}): ${list.files.length} files, ${list.skipped.length} skipped, ${repeats} repeated names`);
       const response = await fetch(list.files[0].url);
       const head = Buffer.from(await response.arrayBuffer()).subarray(0, 5).toString();
       assert.ok(response.ok && head === "%PDF-", `first file is a PDF (got HTTP ${response.status}, "${head}")`);

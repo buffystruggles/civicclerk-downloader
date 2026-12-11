@@ -16,6 +16,16 @@
  *
  * The result is a flat list, in agenda order, of everything except the
  * Agenda Packet (which is just the others merged into one huge PDF).
+ *
+ * File names start with something short and shared, so that typing the start
+ * of a name and pressing Tab narrows things down:
+ *   "0 Agenda - <name>", "0 Minutes - <name>"   top-level documents ("0" sorts
+ *                                              them before the agenda items)
+ *   "<item number> - <attachment name>"        e.g. "5.I - ITEM 5I Staff Report"
+ * There is no running number, so a file keeps its name when the city adds or
+ * removes other files, and a re-download overwrites it. The cost: inside an
+ * item, files sort by name rather than agenda order, and items 10 and up sort
+ * between 1 and 2 in a plain listing (`ls -v` sorts them right).
  */
 var civicList = (function () {
   "use strict";
@@ -67,16 +77,11 @@ var civicList = (function () {
     const files = [];
     const skipped = [];
 
-    // Every file gets a global 3-digit sequence number so the flat zip sorts
-    // in agenda order.
-    let sequence = 0;
-    const nextNumber = () => String(++sequence).padStart(3, "0");
-
     // 1. Top-level documents (Agenda, Minutes, ...), but not the packet.
     for (const file of event.publishedFiles || []) {
       if (/packet/i.test(file.type)) continue;
       files.push({
-        path: `${nextNumber()} ${safe(file.type, 40)} - ${safe(file.name)}`,
+        path: `0 ${safe(file.type, 40)} - ${safe(file.name)}`,
         url: `${api}/Meetings/GetMeetingFileStream(fileId=${file.fileId},plainText=false)`,
         ext: ".pdf",
       });
@@ -106,7 +111,7 @@ var civicList = (function () {
               skipped.push(`${outline}: ${name}`);
               continue;
             }
-            files.push({ path: `${nextNumber()} ${outline} - ${name}`, url, ext: ".pdf" });
+            files.push({ path: outline ? `${outline} - ${name}` : name, url, ext: ".pdf" });
           }
 
           walk(item.childItems, outline ? `${outline}.` : "");
