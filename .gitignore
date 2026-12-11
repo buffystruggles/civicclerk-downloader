@@ -1,0 +1,7 @@
+# Build output (recreate with the command in README.md)
+*.xpi
+
+# Editor / OS junk
+.DS_Store
+*.swp
+node_modules/
