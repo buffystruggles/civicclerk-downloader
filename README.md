@@ -45,6 +45,7 @@ get ` (2)` added.
 | `bg.js` | Background script: downloads each file (timeout + retry), builds the zip and opens Save As, or saves each file into the meeting folder. |
 | `civic.js` | Builds the file list from CivicClerk's API (see the header comment for the endpoints). |
 | `zip.js` | Minimal ZIP writer (store only, no compression, no Zip64). |
+| `updates.json` | Update list that installed copies check (see Releasing). Not part of the `.xpi`. |
 | `test.js` | Node tests for `zip.js` and `civic.js` (see Tests). Not part of the extension. |
 | `.gitignore` | Ignores the built `.xpi` and editor junk. |
 | `civicclerk-download-all.xpi` | Packaged build (`manifest.json`, `zip.js`, `civic.js`, `bg.js`, `content.js`); git-ignored, recreate with the command below. |
@@ -54,7 +55,24 @@ get ` (2)` added.
 - **Temporary:** `about:debugging#/runtime/this-firefox` -> Load Temporary Add-on ->
   pick `manifest.json`. Lasts until Firefox restarts.
 - **Permanent:** release Firefox only accepts signed add-ons. Upload the `.xpi` to
-  addons.mozilla.org as an *unlisted* add-on and install the signed file you get back.
+  addons.mozilla.org as an *unlisted* add-on and install the signed file you get back,
+  or install the signed `.xpi` from this repository's GitHub releases.
+- **Updates:** from 1.5 on, Firefox checks `updates.json` (about once a day) and
+  updates the add-on itself. To check now: `about:addons` -> gear menu -> Check for
+  Updates. 1.4 and earlier have to be updated by hand once.
+
+## Releasing
+
+1. Bump `version` in `manifest.json`, rebuild the `.xpi` (below) and have AMO sign
+   it (unlisted).
+2. Create the GitHub release `v<version>` and attach the signed file, renamed to
+   `civicclerk-download-all-<version>.xpi`.
+3. Only then, point `updates.json` at the new version and `update_link`, and push to
+   `main`. Keep `strict_min_version` there the same as in `manifest.json`.
+
+The `update_url` in the manifest points at `updates.json` on `main`, so moving or
+renaming the repository, the branch or that file, or making the repository private,
+stops updates for installed copies.
 
 ## Rebuild the xpi
 

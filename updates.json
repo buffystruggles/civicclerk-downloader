@@ -1,0 +1,13 @@
+{
+  "addons": {
+    "civicclerk-download-all@local": {
+      "updates": [
+        {
+          "version": "1.5",
+          "update_link": "https://github.com/buffystruggles/civicclerk-downloader/releases/download/v1.5/civicclerk-download-all-1.5.xpi",
+          "applications": { "gecko": { "strict_min_version": "115.0" } }
+        }
+      ]
+    }
+  }
+}

@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "CivicClerk Download All",
-  "version": "1.4",
+  "version": "1.5",
   "description": "Adds a Download all panel to CivicClerk meeting pages: gets the agenda, minutes and every agenda-item attachment (not the agenda packet) and saves them as one zip or as separate files in a folder named after the meeting.",
   "browser_specific_settings": {
     "gecko": {
       "id": "civicclerk-download-all@local",
       "strict_min_version": "115.0",
-      "data_collection_permissions": { "required": ["none"] }
+      "data_collection_permissions": { "required": ["none"] },
+      "update_url": "https://raw.githubusercontent.com/buffystruggles/civicclerk-downloader/main/updates.json"
     }
   },
   "permissions": ["downloads"],
